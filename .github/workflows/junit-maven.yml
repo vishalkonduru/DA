@@ -1,0 +1,40 @@
+name: Java CI with JUnit and Maven
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+  workflow_dispatch:
+
+jobs:
+  build-test-package:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout source code
+        uses: actions/checkout@v5
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v5
+        with:
+          java-version: "17"
+          distribution: "temurin"
+          cache: maven
+
+      - name: Compile application
+        run: mvn -B -f GitHub-JUnit-CICD-Demo/pom.xml compile
+
+      - name: Run JUnit tests
+        run: mvn -B -f GitHub-JUnit-CICD-Demo/pom.xml test
+
+      - name: Package JAR
+        run: mvn -B -f GitHub-JUnit-CICD-Demo/pom.xml package
+
+      - name: Upload JAR artifact
+        uses: actions/upload-artifact@v6
+        with:
+          name: github-junit-jar
+          path: GitHub-JUnit-CICD-Demo/target/*.jar
+          if-no-files-found: error
+          retention-days: 7
